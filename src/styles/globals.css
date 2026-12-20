@@ -1,0 +1,143 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --font-serif: 'Cormorant Garamond', Garamond, Georgia, serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-ink-950: #07060a;
+  --color-ink-900: #0b0910;
+  --color-ink-850: #100d16;
+  --color-ink-800: #15111d;
+  --color-ink-700: #1f1a2b;
+  --color-ink-600: #2c2440;
+  --color-ink-500: #3d3456;
+
+  --color-veil-200: #ddd0f8;
+  --color-veil-300: #c4adf3;
+  --color-veil-400: #a98be8;
+  --color-veil-500: #8a6fd1;
+  --color-veil-600: #6b52b0;
+  --color-veil-700: #4a3780;
+
+  --color-gold-200: #f3e3b0;
+  --color-gold-300: #e6c77e;
+  --color-gold-400: #d9b45f;
+  --color-gold-500: #b8903f;
+  --color-gold-600: #8a6a34;
+
+  --color-parchment: #e6dff5;
+  --color-blood-400: #e0475f;
+  --color-blood-600: #8e1f35;
+  --color-mist-300: #86d8d1;
+
+  --animate-spin-slow: spin 40s linear infinite;
+  --animate-spin-rev: spin-rev 28s linear infinite;
+  --animate-fade-up: fade-up 0.35s ease-out both;
+  --animate-fade-in: fade-in 0.3s ease-out both;
+  --animate-glow: glow 2.4s ease-in-out infinite;
+
+  @keyframes spin-rev {
+    to { transform: rotate(-360deg); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes glow {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-ink-900 text-parchment font-serif antialiased;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold-400);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-veil-600);
+    color: white;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-ink-600/70 bg-ink-850/90 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.8)] backdrop-blur-md;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-ink-500/70 bg-ink-800/80 px-3 py-2 font-display text-[11px] font-semibold tracking-[0.14em] text-parchment/90 uppercase transition-colors hover:border-gold-500/70 hover:text-gold-200 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-ink-500/70 disabled:hover:text-parchment/90;
+  }
+  .btn-primary {
+    @apply border-gold-500/70 bg-gold-500/15 text-gold-200 hover:bg-gold-500/25;
+  }
+  .btn-danger {
+    @apply border-blood-600 text-blood-400 hover:border-blood-400 hover:text-blood-400;
+  }
+  .icon-btn {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-lg border border-transparent text-parchment/75 transition-colors hover:border-ink-500 hover:bg-ink-700/60 hover:text-gold-200 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-transparent disabled:hover:bg-transparent;
+  }
+  .label {
+    @apply font-display text-[10px] font-semibold tracking-[0.2em] text-veil-300/80 uppercase;
+  }
+  .ornament {
+    background-image: linear-gradient(90deg, transparent, var(--color-gold-500), transparent);
+    height: 1px;
+    opacity: 0.45;
+  }
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink-500) transparent;
+  }
+}
+
+.veil-bg {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 45%, rgba(74, 55, 128, 0.18), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 50% 110%, rgba(184, 144, 63, 0.07), transparent 70%),
+    var(--color-ink-900);
+}
+
+.vignette {
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+/* Reduced motion: either the OS asks for it, or the player chose it in settings. */
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) *,
+  :root:not([data-motion='full']) *::before,
+  :root:not([data-motion='full']) *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes materialise {
+  from { opacity: 0; transform: scale(0.6); filter: blur(8px) brightness(2); }
+  to { opacity: 1; transform: none; filter: none; }
+}
