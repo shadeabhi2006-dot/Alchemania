@@ -147,6 +147,49 @@ async function combineByDrag(page, a, b) {
   await mp.getByRole('button', { name: 'Open full collection' }).click();
   await mp.waitForTimeout(500);
   await mp.screenshot({ path: `${out}/09-mobile-drawer.png` });
+  await mp.getByRole('button', { name: 'Add Fire to the workspace' }).first().tap();
+  await mp.waitForTimeout(400);
+  // Tap-to-combine on touch: tap Fire, then Earth.
+  const mbox = await mp.locator('[aria-roledescription="crafting canvas"]').boundingBox();
+  const ml = await mp.evaluate(() => window.__alchemania.workspace.list());
+  const mf = ml.find((i) => i.elementId === 'fire');
+  const me = ml.find((i) => i.elementId === 'earth');
+  await mp.touchscreen.tap(mbox.x + mf.x, mbox.y + mf.y);
+  await mp.waitForTimeout(450);
+  await mp.touchscreen.tap(mbox.x + me.x, mbox.y + me.y);
+  await mp.waitForTimeout(700);
+  const mobileFound = await mp.evaluate(() => window.__alchemania.getSnapshot().discoveredSet.has('ash'));
+  console.log('mobile tap-to-combine produced ash:', mobileFound);
+  if (!mobileFound) throw new Error('Mobile tap-to-combine failed');
+  await mp.screenshot({ path: `${out}/10-mobile-discovery.png` });
+
+  // Keyboard-only play on desktop: focus the canvas and combine with Enter.
+  const kctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const kp = await kctx.newPage();
+  kp.on('pageerror', (e) => errors.push('keyboard: ' + e.message));
+  await kp.goto(URL);
+  await kp.waitForFunction(() => window.__alchemania && !document.querySelector('[role="status"] h1'), null, { timeout: 15000 });
+  await kp.waitForTimeout(600);
+  await kp.locator('[aria-roledescription="crafting canvas"]').focus();
+  // Order is top-to-bottom: fire, air, water, earth.
+  await kp.keyboard.press('ArrowRight'); // -> fire (focus was set on focus)
+  const order = await kp.evaluate(() => document.querySelector('.sr-only[role=status]')?.textContent);
+  console.log('keyboard focus announcement:', order);
+  await kp.keyboard.press('Enter');
+  await kp.keyboard.press('ArrowRight');
+  await kp.keyboard.press('Enter');
+  await kp.waitForTimeout(500);
+  const kDisc = await kp.evaluate(() => window.__alchemania.getSnapshot().discovered.length);
+  console.log('keyboard combine -> discovered count:', kDisc);
+  if (kDisc < 5) throw new Error('Keyboard combination failed');
+
+  // Offline: once loaded, the app reloads and plays without a network.
+  await kp.evaluate(() => navigator.serviceWorker.ready);
+  await kp.waitForTimeout(500);
+  await kctx.setOffline(true);
+  await kp.reload();
+  await kp.waitForFunction(() => window.__alchemania && !document.querySelector('[role="status"] h1'), null, { timeout: 15000 });
+  console.log('offline reload ok, discovered:', await kp.evaluate(() => window.__alchemania.getSnapshot().discovered.length));
 
   await browser.close();
   if (errors.length) {

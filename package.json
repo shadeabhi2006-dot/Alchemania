@@ -2,7 +2,7 @@
   "name": "alchemania",
   "private": true,
   "version": "1.0.0",
-  "description": "Alchemania — A Grimoire of Forbidden Discoveries. A dark-fantasy element discovery game.",
+  "description": "Alchemania \u2014 A Grimoire of Forbidden Discoveries. A dark-fantasy element discovery game.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "validate": "vitest run src/game/engine/__tests__/content.test.ts"
+    "validate": "vitest run src/game/engine/__tests__/content.test.ts",
+    "e2e": "node e2e/smoke.cjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",
